@@ -1,0 +1,225 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Actions from '../components/Actions.astro';
+import Icon from '../components/Icon.astro';
+import Plate from '../components/Plate.astro';
+import { gym, days, clock, directionsUrl, mapEmbedUrl, whatsappUrl } from '../data/gym';
+
+type Photo = { default: ImageMetadata };
+const heroPhoto = Object.values(
+  import.meta.glob<Photo>('../assets/photos/hero.{jpg,jpeg,png,webp,avif}', { eager: true }),
+)[0]?.default;
+const gallery = Object.entries(
+  import.meta.glob<Photo>('../assets/photos/gallery/*.{jpg,jpeg,png,webp,avif}', { eager: true }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, mod]) => mod.default)
+  .slice(0, 3);
+const slots = ['The weights floor', 'Racks and benches', 'The entrance on Sarkar Lane'];
+
+const hoursText = `${clock(gym.hours.open)} to ${clock(gym.hours.close)}`;
+const address = gym.addressLines.join(', ');
+const feesSet = gym.plansConfirmed && gym.fees.every((fee) => fee.price);
+
+const todo = [
+  !gym.phone && 'The gym phone and WhatsApp number, so the WhatsApp and Call buttons appear',
+  !feesSet && 'Membership plans and current fees',
+  !gym.hoursConfirmed && `Opening hours (shown as ${hoursText}, from an online listing)`,
+  (!heroPhoto || gallery.length === 0) && 'Photos of the gym',
+].filter(Boolean);
+---
+
+<Base
+  title={`${gym.name} | Gym on Sarkar Lane, Simla, Kolkata`}
+  description={`${gym.name} is a weights-first neighbourhood gym at ${address}. Open every day, ${hoursText}.`}
+>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="#top">{gym.name}</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#timings">Timings</a>
+        <a href="#fees">Fees</a>
+        <a href="#location">Location</a>
+        <Actions show="primary" size="small" />
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class:list={['hero-art', heroPhoto && 'has-photo']}>
+        {heroPhoto ? <Image src={heroPhoto} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="eager" /> : <Plate />}
+      </div>
+      <div class="wrap">
+        <h1>Stronger every day</h1>
+        <p class="hero-lede">
+          The neighbourhood iron gym on Sarkar Lane, Simla. Open {hoursText}, every day of the week.
+        </p>
+        <div class="hero-actions">
+          <Actions />
+        </div>
+        <p class="status" data-status>Open every day, {hoursText}</p>
+      </div>
+    </section>
+
+    <section class="section" id="gym">
+      <div class="wrap statements">
+        <div class="statement">
+          <h2>Weights first</h2>
+          <p>Bars, plates and benches before anything else. You come here to lift.</p>
+        </div>
+        <div class="statement">
+          <h2>Fair fees</h2>
+          <p>Priced for the people who live around it. Ask us for the current rate.</p>
+        </div>
+        <div class="statement">
+          <h2>Familiar faces</h2>
+          <p>A para gym, not a chain. Turn up a few times and people will know your name.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="timings">
+      <div class="wrap split">
+        <div>
+          <h2>Timings</h2>
+          <p class="section-intro">
+            Same hours all week, so you can train before work or after dinner.
+            {!gym.hoursConfirmed && <span class="tbc">owner to confirm</span>}
+          </p>
+          <p class="status" data-status>Open every day, {hoursText}</p>
+        </div>
+        <table class="week">
+          <caption class="skip">Opening hours by day</caption>
+          <tbody>
+            {
+              days.map((day) => (
+                <tr data-day={day}>
+                  <th scope="row">{day}</th>
+                  <td>
+                    {clock(gym.hours.open)} – {clock(gym.hours.close)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="fees">
+      <div class="wrap split">
+        <div>
+          <h2>Fees</h2>
+          <p class="section-intro">
+            Join by the month or for longer.
+            {!gym.plansConfirmed && <span class="tbc">plans to confirm</span>}
+          </p>
+        </div>
+        <div>
+          <dl class="fees">
+            {
+              gym.fees.map((fee) => (
+                <div class="fee">
+                  <dt>
+                    {fee.plan}
+                    <span>{fee.detail}</span>
+                  </dt>
+                  {fee.price ? <dd>{fee.price}</dd> : <dd class="unset">Price to be added</dd>}
+                </div>
+              ))
+            }
+          </dl>
+          <div class="fees-foot">
+            <Actions show="primary" />
+            <span>{whatsappUrl ? 'Message us for today’s rates.' : 'Walk in and ask at the desk for today’s rates.'}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="location">
+      <div class="wrap split">
+        <div>
+          <h2>Find us</h2>
+          <address class="address">
+            {gym.addressLines.map((line) => <div>{line}</div>)}
+          </address>
+          <p class="section-intro">Walk in any day between {clock(gym.hours.open)} and {clock(gym.hours.close)}.</p>
+          <div class="location-actions">
+            <a class="btn btn-primary" href={directionsUrl}>
+              <Icon name="pin" />
+              Get directions
+            </a>
+            <a class="btn btn-ghost" href={gym.mapsListing}>
+              <Icon name="map" />
+              Open Google Maps
+            </a>
+          </div>
+        </div>
+        <div class="map">
+          <iframe src={mapEmbedUrl} title={`Map showing ${gym.name} at ${address}`} loading="lazy" referrerpolicy="no-referrer"></iframe>
+          <svg class="map-pin" viewBox="0 0 24 32" width="36" height="48" aria-hidden="true">
+            <path d="M12 31S1 18.500 1 11.500a11 11 0 0 1 22 0C23 18.500 12 31 12 31z" fill="#e11d2a" stroke="#0e0e0f" stroke-width="1.500"></path>
+            <circle cx="12" cy="11.500" r="4" fill="#f4f4f1"></circle>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="photos">
+      <div class="wrap">
+        <h2>Inside the gym</h2>
+        <div class:list={['photos', gallery.length === 0 && 'photos-empty']}>
+          {
+            slots.map((label, i) =>
+              gallery[i] ? (
+                <Image src={gallery[i]} alt={label} widths={[480, 960]} sizes="(min-width: 46rem) 50vw, 100vw" />
+              ) : (
+                <div class="photo-slot">
+                  <strong>{label}</strong>
+                  <span>Photo to be added</span>
+                </div>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="close">
+        <h2>Come and lift</h2>
+        <div class="close-actions">
+          <Actions />
+        </div>
+      </div>
+      <div class="foot">
+        <div>
+          <div lang="bn">{gym.nameBn}</div>
+          <div>{gym.name}, {address}</div>
+        </div>
+        <div>Open every day, {hoursText}</div>
+      </div>
+      {
+        todo.length > 0 && (
+          <aside class="owner-note">
+            <strong>Note for the owner.</strong> This is a prototype made by a member of the gym. It is not live for
+            customers yet. To finish it we need:
+            <ul>
+              {todo.map((item) => <li>{item}</li>)}
+            </ul>
+          </aside>
+        )
+      }
+    </div>
+  </footer>
+
+  <div class="action-bar" data-action-bar>
+    <Actions size="small" compact />
+  </div>
+</Base>

@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import { gym, whatsappUrl, callUrl, directionsUrl } from '../data/gym';
+
+interface Props {
+  /** 'full' shows two buttons; 'primary' shows only the main one. */
+  show?: 'full' | 'primary';
+  size?: 'regular' | 'small';
+  /** Short labels for the phone action bar. */
+  compact?: boolean;
+}
+const { show = 'full', size = 'regular', compact = false } = Astro.props;
+const cls = size === 'small' ? 'btn btn-small' : 'btn';
+---
+
+{
+  whatsappUrl ? (
+    <>
+      <a class={`${cls} btn-primary`} href={whatsappUrl} data-action="primary">
+        <Icon name="chat" />
+        {compact ? 'WhatsApp' : 'WhatsApp us'}
+      </a>
+      {show === 'full' && (
+        <a class={`${cls} btn-ghost`} href={callUrl}>
+          <Icon name="phone" />
+          {compact ? 'Call' : 'Call the gym'}
+        </a>
+      )}
+    </>
+  ) : (
+    <>
+      <a class={`${cls} btn-primary`} href={directionsUrl} data-action="primary">
+        <Icon name="pin" />
+        {compact ? 'Directions' : 'Get directions'}
+      </a>
+      {show === 'full' && (
+        <a class={`${cls} btn-ghost`} href={gym.mapsListing}>
+          <Icon name="map" />
+          Open Google Maps
+        </a>
+      )}
+    </>
+  )
+}
