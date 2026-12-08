@@ -19,7 +19,7 @@ Everything the page says about the gym is in `src/data/gym.ts`:
 
 Photos go in `src/assets/photos/` (see the README there). The footer's "Note for the owner" lists whatever is still missing and disappears when nothing is.
 
-Search engines may list the page. To hide it from them while it is a prototype, set `showInSearch` to `false` in `src/data/gym.ts`.
+The page is hidden from search engines while it is a prototype. Once the owner approves it, set `showInSearch` to `true` in `src/data/gym.ts`.
 
 ## Deploy
 
