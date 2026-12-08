@@ -19,7 +19,7 @@ Everything the page says about the gym is in `src/data/gym.ts`:
 
 Photos go in `src/assets/photos/` (see the README there). The footer's "Note for the owner" lists whatever is still missing and disappears when nothing is.
 
-The page carries `noindex` so search engines skip it while it is a prototype. Remove that line in `src/layouts/Base.astro` when the owner adopts the site.
+Search engines may list the page. To hide it from them while it is a prototype, set `showInSearch` to `false` in `src/data/gym.ts`.
 
 ## Deploy
 

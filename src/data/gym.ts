@@ -13,6 +13,8 @@ export const gym = {
   phone: null as string | null,
 
   // 24-hour clock, India time. From a directory listing; the owner should confirm.
+  // true lets Google and other search engines list the page; false hides it from them.
+  showInSearch: true,
   hours: { open: 6, close: 23 },
   hoursConfirmed: false,
 

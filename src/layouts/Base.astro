@@ -4,7 +4,7 @@ import '@fontsource/hind-siliguri/400.css';
 import '@fontsource/hind-siliguri/500.css';
 import '@fontsource/hind-siliguri/600.css';
 import '../styles/global.css';
-import { gym } from '../data/gym';
+import { gym, days } from '../data/gym';
 
 interface Props {
   title: string;
@@ -12,6 +12,35 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Known only on a deployed build, where the site address is set.
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+// Facts for search engines. Only confirmed details go in, so nothing unverified is published as data.
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'ExerciseGym',
+  name: gym.name,
+  ...(pageUrl && { url: pageUrl }),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: gym.addressLines[0],
+    addressLocality: 'Kolkata',
+    addressRegion: 'West Bengal',
+    addressCountry: 'IN',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: gym.geo.lat, longitude: gym.geo.lng },
+  hasMap: gym.mapsListing,
+  ...(gym.phone && { telephone: `+${gym.phone}` }),
+  ...(gym.hoursConfirmed && {
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: days,
+      opens: pad(gym.hours.open),
+      closes: pad(gym.hours.close),
+    },
+  }),
+};
 ---
 
 <!doctype html>
@@ -21,12 +50,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <!-- Prototype made by a member, not yet the gym's official site: keep it out of search. -->
-    <meta name="robots" content="noindex" />
+    {!gym.showInSearch && <meta name="robots" content="noindex" />}
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
     <meta name="theme-color" content="#0e0e0f" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
   </head>
   <body data-open={gym.hours.open} data-close={gym.hours.close}>
